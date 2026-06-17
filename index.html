@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pending Tasks from Hello Repair</title>
+
+<style>
+  body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#ffffff;
+    color:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+  }
+
+  .container{
+    width:360px;
+    text-align:center;
+  }
+
+  h1{
+    font-size:22px;
+    margin-bottom:10px;
+    letter-spacing:1px;
+  }
+
+  .box{
+    border:2px solid #000;
+    margin:12px 0;
+    padding:15px;
+  }
+
+  .big{
+    font-size:24px;
+    font-weight:bold;
+  }
+
+  input{
+    padding:8px;
+    margin:5px;
+    width:140px;
+    border:1px solid #000;
+  }
+
+  button{
+    padding:8px 15px;
+    border:1px solid #000;
+    background:#000;
+    color:#fff;
+    cursor:pointer;
+  }
+
+  .muted{
+    font-size:13px;
+    opacity:0.7;
+  }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Pending Tasks from Hello Repair</h1>
+
+  <div class="box">
+    <div class="muted">Start Date</div>
+    <div id="startDateText"></div>
+  </div>
+
+  <div class="box">
+    <div class="muted">Time Running</div>
+    <div class="big" id="timeRunning"></div>
+  </div>
+
+  <div class="box">
+    <div class="muted">Tasks</div>
+    <div>Remaining: <span id="remaining">13</span></div>
+    <div>Completed: <span id="done">127</span></div>
+  </div>
+
+  <div class="box">
+    <div class="muted">Money Earned</div>
+    <div class="big"><span id="money">0</span> €</div>
+  </div>
+
+  <div class="box">
+    <div class="muted">Update</div>
+
+    <input id="tasks" type="number" placeholder="remaining tasks">
+    <input id="moneyInput" type="number" placeholder="money €">
+
+    <br>
+
+    <button onclick="update()">Update</button>
+  </div>
+
+</div>
+
+<script>
+
+let total = 140;
+
+// ⏱ 7 μέρες πριν
+let startDate = new Date(Date.now() - (7 * 24 * 60 * 60 * 1000));
+
+let remaining = localStorage.getItem("remaining") ? parseInt(localStorage.getItem("remaining")) : 13;
+let money = localStorage.getItem("money") ? parseInt(localStorage.getItem("money")) : 0;
+
+function render(){
+
+  document.getElementById("remaining").innerText = remaining;
+  document.getElementById("done").innerText = total - remaining;
+
+  // 📅 start date display
+  document.getElementById("startDateText").innerText =
+    startDate.toLocaleDateString() + " " + startDate.toLocaleTimeString();
+
+  // ⏱ time running (ΠΡΟΣ ΤΟ ΜΕΛΛΟΝ)
+  let now = new Date();
+  let diff = now - startDate;
+
+  let days = Math.floor(diff / (1000*60*60*24));
+  let hours = Math.floor((diff / (1000*60*60)) % 24);
+  let mins = Math.floor((diff / (1000*60)) % 60);
+  let secs = Math.floor((diff / 1000) % 60);
+
+  document.getElementById("timeRunning").innerText =
+    days + "d " + hours + "h " + mins + "m " + secs + "s";
+
+  // 💶 money
+  document.getElementById("money").innerText = money;
+
+}
+
+function update(){
+
+  let t = document.getElementById("tasks").value;
+  let m = document.getElementById("moneyInput").value;
+
+  if(t !== ""){
+    remaining = parseInt(t);
+    localStorage.setItem("remaining", remaining);
+  }
+
+  if(m !== ""){
+    money = parseInt(m);
+    localStorage.setItem("money", money);
+  }
+
+  render();
+}
+
+render();
+setInterval(render, 1000);
+
+</script>
+
+</body>
+</html>
